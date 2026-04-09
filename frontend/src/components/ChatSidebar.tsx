@@ -1,0 +1,111 @@
+import { AnimatePresence, motion } from "framer-motion";
+import { MessageSquarePlus, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { relativeTime } from "../lib/utils";
+import type { Conversation } from "../types";
+import { Button } from "./ui/button";
+import { ScrollArea } from "./ui/scroll-area";
+
+interface ChatSidebarProps {
+	conversations: Conversation[];
+	selectedId: string | null;
+	loading: boolean;
+	onSelect: (id: string) => void;
+	onCreate: () => void;
+	onDelete: (id: string) => void;
+}
+
+export function ChatSidebar({
+	conversations,
+	selectedId,
+	loading,
+	onSelect,
+	onCreate,
+	onDelete,
+}: ChatSidebarProps) {
+	// Force re-render every 60s so relative timestamps ("2m ago") stay fresh
+	const [, setTick] = useState(0);
+	useEffect(() => {
+		const id = window.setInterval(() => setTick((t) => t + 1), 60_000);
+		return () => window.clearInterval(id);
+	}, []);
+
+	return (
+		<div className="flex h-full w-[250px] flex-shrink-0 flex-col overflow-hidden border-r border-neutral-200 bg-white">
+			<div className="flex items-center justify-between border-b border-neutral-100 p-3">
+				<span className="text-sm font-semibold text-neutral-700">Chats</span>
+				<Button variant="ghost" size="icon" onClick={onCreate} title="New chat">
+					<MessageSquarePlus className="h-4 w-4" />
+				</Button>
+			</div>
+
+			<ScrollArea className="flex-1 [&>[data-radix-scroll-area-viewport]>div]:!block">
+				<div className="w-full p-2">
+					{loading && conversations.length === 0 && (
+						<div className="space-y-2 p-2">
+							{[1, 2, 3].map((i) => (
+								<div key={i} className="animate-pulse space-y-1">
+									<div className="h-4 w-3/4 rounded bg-neutral-100" />
+									<div className="h-3 w-1/2 rounded bg-neutral-50" />
+								</div>
+							))}
+						</div>
+					)}
+
+					{!loading && conversations.length === 0 && (
+						<p className="px-2 py-8 text-center text-xs text-neutral-400">
+							No conversations yet
+						</p>
+					)}
+
+					<AnimatePresence initial={false}>
+						{conversations.map((conversation) => (
+							<motion.div
+								key={conversation.id}
+								initial={{ opacity: 0, height: 0 }}
+								animate={{ opacity: 1, height: "auto" }}
+								exit={{ opacity: 0, height: 0 }}
+								transition={{ duration: 0.15 }}
+							>
+								<div
+									className={`group relative w-full overflow-hidden rounded-lg transition-colors ${
+										selectedId === conversation.id
+											? "bg-neutral-100"
+											: "hover:bg-neutral-50"
+									}`}
+								>
+									<button
+										type="button"
+										className="flex w-full items-start overflow-hidden py-2.5 pl-3 pr-10 text-left"
+										onClick={() => onSelect(conversation.id)}
+									>
+										<div className="min-w-0 flex-1 overflow-hidden">
+											<p className="truncate text-sm font-medium text-neutral-800">
+												{conversation.title}
+											</p>
+											<p className="mt-0.5 truncate text-xs text-neutral-400">
+												{relativeTime(conversation.updated_at)}
+											</p>
+										</div>
+									</button>
+
+									<button
+										type="button"
+										className="absolute right-2 top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-red-500 opacity-0 transition-opacity group-hover:opacity-100"
+										onClick={(e) => {
+											e.stopPropagation();
+											onDelete(conversation.id);
+										}}
+										title="Delete conversation"
+									>
+										<Trash2 className="h-3.5 w-3.5" />
+									</button>
+								</div>
+							</motion.div>
+						))}
+					</AnimatePresence>
+				</div>
+			</ScrollArea>
+		</div>
+	);
+}
