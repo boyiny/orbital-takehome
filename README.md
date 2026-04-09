@@ -1,8 +1,8 @@
 # REPORT
 
 ## Video Link
-[Demo Video](https://www.youtube.com/watch?v=5v96CLBJbCI) 
-(Loom didn't work on my laptop, so I used Zoom instead. The sound is a bit weird though - Sorry about that - My built-in microphone may not work properly.)
+[Demo Video](https://youtu.be/I0HCYDw5fGo) 
+(Loom didn't work on my laptop, so I used Zoom instead. The sound may be a bit weird - Sorry about that - My built-in microphone may not work properly.)
 
 ## Decisions
 
